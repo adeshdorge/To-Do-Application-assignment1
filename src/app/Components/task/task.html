@@ -1,0 +1,139 @@
+<div class="task-container">
+    <div class="header">
+        <div class="title-section">
+            <h2>Tasks</h2>
+        </div>
+
+        <div class="actions">
+            <button class="btn primary" (click)="openModal()">New Task</button>
+            <button class="btn" (click)="loadTasks()">Refresh</button>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <input type="text" placeholder="Search" [(ngModel)]="searchText" (input)="filterList()" />
+    </div>
+
+    <div class="task-summary">Total Tasks: {{ filteredTasks.length }}</div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                    <th>Due Date</th>
+                    <th>Priority</th>
+                    <th>Comments</th>
+                    <th class="actions-col">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let t of paginatedTasks">
+                    <td>{{ t.assignedTo }}</td>
+                    <td>{{ t.status }}</td>
+                    <td>{{ t.dueDate || '-' }}</td>
+                    <td>{{ t.priority }}</td>
+                    <td>{{ t.comments }}</td>
+                    <td class="action-buttons">
+                        <button class="edit-btn" (click)="editTask(t)">Edit</button>
+                        <button class="delete-btn" (click)="openDeleteModal(t)">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="paginator">
+        <div class="page-size">
+            <input type="number" [(ngModel)]="pageSize" (change)="changePageSize()" min="1" />
+        </div>
+
+        <div class="pager-buttons">
+            <button (click)="goFirst()">⮝ First</button>
+            <button (click)="goPrev()">‹ Prev</button>
+
+            <span class="page-number">{{ currentPage }}</span>
+
+            <button (click)="goNext()">› Next</button>
+            <button (click)="goLast()">⮟ Last</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="showModal"></div>
+
+<div class="modal" *ngIf="showModal">
+    <div class="modal-header">
+        <h2>{{ isEdit ? 'Edit Task' : 'New Task' }}</h2>
+    </div>
+
+    <div class="modal-body" [formGroup]="form">
+        <div class="row">
+            <div class="form-group">
+                <label>* Assigned To</label>
+                <input formControlName="assignedTo" placeholder="Enter assignee name" />
+            </div>
+
+            <div class="form-group">
+                <label>* Status</label>
+                <select formControlName="status">
+                    <option value="" disabled selected>Select status</option>
+                    <option value="Not Started">Not Started</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Due Date</label>
+                <input type="date" formControlName="dueDate" placeholder="Select due date" />
+            </div>
+
+            <div class="form-group">
+                <label>* Priority</label>
+                <select formControlName="priority">
+                    <option value="" disabled selected>Select priority</option>
+                    <option>Normal</option>
+                    <option>Low</option>
+                    <option>High</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row full">
+            <div class="form-group full">
+                <label>Comments</label>
+                <textarea rows="4" formControlName="comments" placeholder="Enter additional comments"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn save" (click)="submitForm()">
+            {{ isEdit ? 'Update' : 'Save' }}
+        </button>
+    </div>
+</div>
+
+
+<div class="delete-backdrop" *ngIf="showDeleteModal"></div>
+
+<div class="delete-modal" *ngIf="showDeleteModal">
+    <div class="delete-header">
+        <h2>Delete</h2>
+    </div>
+
+    <div class="delete-body">
+        <p>Do you want to delete task {{ deleteTaskData?.assignedTo }}?</p>
+    </div>
+
+    <div class="delete-footer">
+        <button class="btn-no" (click)="closeDeleteModal()">No</button>
+        <button class="btn-yes" (click)="confirmDelete()">Yes</button>
+    </div>
+</div>
